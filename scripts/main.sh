@@ -1,22 +1,7 @@
 #!/usr/bin/env bash
+# Entry point installed as `smartcloud`. Passes every argument to the engine.
 
-# Resolve real script path even if called via symlink
-SCRIPT="$(readlink -f "$0")"
-SCRIPT_DIR="$(dirname "$SCRIPT")"
-PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+SCRIPT="$(readlink -f "${BASH_SOURCE[0]}")"
+PROJECT_ROOT="$(dirname "$(dirname "$SCRIPT")")"
 
-VERSION=$(cat "$PROJECT_ROOT/VERSION")
-
-echo "SmartCloudSyncWithRclone Version: $VERSION"
-echo "PROJECT ROOT = $PROJECT_ROOT"
-
-MODE="live"
-
-if [[ "$1" == "--dry-run" ]]; then
-    MODE="dry-run"
-fi
-
-export MODE
-export PROJECT_ROOT
-
-bash "$PROJECT_ROOT/sync_engine.sh"
+exec bash "$PROJECT_ROOT/sync_engine.sh" "$@"

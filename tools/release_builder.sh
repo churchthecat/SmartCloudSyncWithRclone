@@ -1,14 +1,3 @@
-#!/bin/bash
-
-VERSION=$(cat VERSION)
-
-echo "Building release v$VERSION..."
-
-RELEASE_DIR="release/v$VERSION"
-mkdir -p "$RELEASE_DIR"
-
-cp -r . "$RELEASE_DIR"
-
-tar -czf "release/SmartCloudSyncWithRclone-$VERSION.tar.gz" -C release "v$VERSION"
-
-echo "Release created."
+#!/usr/bin/env bash
+# Kept for backwards compatibility - create_release.sh is the single implementation.
+exec bash "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/create_release.sh" "$@"

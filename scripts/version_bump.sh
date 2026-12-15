@@ -1,21 +1,28 @@
 #!/usr/bin/env bash
+# Sets the project version. VERSION is the single source of truth: the engine and
+# the release scripts read it, so nothing else needs rewriting.
+set -euo pipefail
 
-set -e
+SCRIPT="$(readlink -f "${BASH_SOURCE[0]}")"
+PROJECT_ROOT="$(dirname "$(dirname "$SCRIPT")")"
+FILE="$PROJECT_ROOT/VERSION"
 
-FILE="VERSION"
+NEW_VERSION="${1:-}"
+NEW_VERSION="${NEW_VERSION#v}"
 
-if [[ -z "$1" ]]; then
-    echo "Usage: $0 <new-version>"
+if [[ -z "$NEW_VERSION" ]]; then
+    echo "Usage: $0 <new-version>   (e.g. 2.6.0)" >&2
     exit 1
 fi
 
-NEW_VERSION="$1"
+version_re='^[0-9]+\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z.]+)?$'
+if ! [[ "$NEW_VERSION" =~ $version_re ]]; then
+    echo "Invalid version '$NEW_VERSION' (expected something like 2.6.0)" >&2
+    exit 1
+fi
 
-echo "$NEW_VERSION" > $FILE
+OLD_VERSION="$(tr -d '[:space:]' < "$FILE" 2>/dev/null || echo none)"
+printf '%s\n' "$NEW_VERSION" > "$FILE"
 
-# Update all scripts
-grep -rl 'VERSION=' . | while read -r file; do
-    sed -i "s/VERSION=.*/VERSION=\"$NEW_VERSION\"/g" "$file"
-done
-
-echo "Version bumped to $NEW_VERSION"
+echo "Version bumped: $OLD_VERSION -> $NEW_VERSION"
+echo "Next: update CHANGELOG.md, commit, then: git tag v$NEW_VERSION"

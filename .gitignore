@@ -2,6 +2,7 @@
 # Sensitive user configs
 # =========================
 config/config.sh
+config/config.psd1
 config/folders.conf
 config/exclude.conf
 config/*.conf
@@ -14,6 +15,9 @@ config/.env
 !config/config.example.sh
 !config/folders.example.conf
 !config/exclude.example.conf
+!config/folders.windows.example.conf
+!config/exclude.windows.example.conf
+!config/config.example.psd1
 
 # =========================
 # Rclone sensitive data
@@ -46,7 +50,6 @@ node_modules/
 **/node_modules/
 __pycache__/
 **/__pycache__/
-**/.git/
 
 # =========================
 # Backup / temp files
